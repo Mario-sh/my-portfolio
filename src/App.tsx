@@ -111,15 +111,19 @@ const App = () => {
                   </Suspense>
                 }
               />
-              <Route
-                path="/blog/:slug"
-                element={
-                  <Suspense fallback={<PageFallback />}>
-                    <BlogPost />
-                    <Footer />
-                  </Suspense>
-                }
-              />
+              {/* Même page pour la version originale et la traduction anglaise d'un article */}
+              {["/blog/:slug", "/en/blog/:slug"].map((path) => (
+                <Route
+                  key={path}
+                  path={path}
+                  element={
+                    <Suspense fallback={<PageFallback />}>
+                      <BlogPost />
+                      <Footer />
+                    </Suspense>
+                  }
+                />
+              ))}
               <Route
                 path="/certificats/:slug"
                 element={

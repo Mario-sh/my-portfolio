@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Compass, PenLine, Clock } from "lucide-react";
 import clsx from "clsx";
-import { formatPostDate, resolvePostAsset, type PostCategory, type PostMeta } from "../../blog/posts";
+import { formatPostDate, postPath, resolvePostAsset, type PostCategory, type PostMeta } from "../../blog/posts";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 // Classes écrites en toutes lettres pour que Tailwind les détecte au build (même logique que Projects.tsx).
@@ -55,7 +55,7 @@ const PostCard = ({ post, featured = false }: { post: PostMeta; featured?: boole
 
   return (
     <Link
-      to={`/blog/${post.slug}`}
+      to={postPath(post.slug, post.lang)}
       className={clsx(
         "group rounded-3xl border border-border bg-card hover:bg-card-strong transition-colors duration-300 overflow-hidden flex flex-col h-full text-left",
         featured && cover && "md:grid md:grid-cols-[1.15fr_1fr]"

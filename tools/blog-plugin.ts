@@ -8,6 +8,8 @@ import { normalizeMeta, parseFrontmatter, type PostMeta } from "../src/blog/meta
  *
  * - `index.md?frontmatter` → métadonnées seules (pour les listes, sans embarquer le texte des articles)
  * - `index.md?body`        → texte de l'article, chargé à la demande
+ * - `index.en.md`          → traduction anglaise facultative (mêmes requêtes) : son en-tête complète
+ *   celui de l'original (date, catégorie, couverture…), elle est publiée à /en/blog/<slug>
  * - au build : les brouillons (draft: true) et leurs photos ne sont pas publiés
  * - au build : photos redimensionnées/compressées, métadonnées EXIF (GPS compris) supprimées
  * - au build : une page HTML par article avec ses propres balises title / Open Graph, pour que
@@ -22,16 +24,48 @@ const OPTIMIZABLE_EXT = /\.(jpe?g|png|webp)$/i;
 const MAX_IMAGE_SIZE = 1600;
 
 type Post = { meta: PostMeta; dir: string; warnings: string[] };
+type Source = { data: ReturnType<typeof parseFrontmatter>["data"]; body: string };
+
+const TRANSLATION_FILE = "index.en.md";
 
 const toPosix = (p: string) => p.replace(/\\/g, "/");
 
 export const escapeAttr = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const readPost = (dir: string): Post => {
-  const { data, body } = parseFrontmatter(fs.readFileSync(path.join(dir, "index.md"), "utf8"));
+/**
+ * Lit un article. Pour sa traduction anglaise, l'en-tête de l'original sert de base : la traduction
+ * n'a besoin que de title, excerpt et coverAlt. La date et la catégorie restent celles de l'original,
+ * et une traduction n'est jamais publiée si l'original est un brouillon.
+ */
+const readSource = (dir: string, translation: boolean): Source => {
+  const original = parseFrontmatter(fs.readFileSync(path.join(dir, "index.md"), "utf8"));
+  if (!translation) return original;
+
+  const english = parseFrontmatter(fs.readFileSync(path.join(dir, TRANSLATION_FILE), "utf8"));
+  const data: Source["data"] = {
+    ...original.data,
+    ...english.data,
+    lang: "en",
+    draft: original.data.draft === true || english.data.draft === true,
+  };
+  for (const key of ["date", "category"] as const) {
+    if (original.data[key] !== undefined) data[key] = original.data[key];
+  }
+  return { data, body: english.body };
+};
+
+const readPost = (dir: string, translation = false): Post => {
+  const { data, body } = readSource(dir, translation);
   const { meta, warnings } = normalizeMeta(path.basename(dir), data, body);
   return { meta, dir, warnings };
+};
+
+/** La traduction anglaise publiée d'un article, s'il en a une. */
+const readTranslation = (dir: string): Post | undefined => {
+  if (!fs.existsSync(path.join(dir, TRANSLATION_FILE))) return undefined;
+  const post = readPost(dir, true);
+  return post.meta.draft ? undefined : post;
 };
 
 export default function blogPlugin(): Plugin {
@@ -70,15 +104,24 @@ export default function blogPlugin(): Plugin {
       const params = new URLSearchParams(query);
       const isBuild = config.command === "build";
 
-      if (file.endsWith("/index.md") && (params.has("frontmatter") || params.has("body"))) {
+      const isTranslation = file.endsWith("/" + TRANSLATION_FILE);
+      if ((file.endsWith("/index.md") || isTranslation) && (params.has("frontmatter") || params.has("body"))) {
+        const dir = path.dirname(rawFile);
         this.addWatchFile(rawFile);
-        const { data, body } = parseFrontmatter(fs.readFileSync(rawFile, "utf8"));
-        const { meta, warnings } = normalizeMeta(path.basename(path.dirname(rawFile)), data, body);
+        if (isTranslation) {
+          this.addWatchFile(path.join(dir, "index.md"));
+          if (!fs.existsSync(path.join(dir, "index.md"))) {
+            this.warn(`[blog] ${path.basename(dir)}/${TRANSLATION_FILE} : traduction sans article original (index.md), ignorée`);
+            return { code: `export default ${params.has("body") ? '""' : "null"};`, moduleType: "js" };
+          }
+        }
+        const { data, body } = readSource(dir, isTranslation);
+        const { meta, warnings } = normalizeMeta(path.basename(dir), data, body);
         const hidden = isBuild && meta.draft;
 
         if (params.has("frontmatter")) {
-          if (!hidden) warnings.push(...findMissingImages(path.dirname(rawFile), body, meta.cover));
-          for (const w of warnings) this.warn(`[blog] ${meta.slug}/index.md : ${w}`);
+          if (!hidden) warnings.push(...findMissingImages(dir, body, meta.cover));
+          for (const w of warnings) this.warn(`[blog] ${meta.slug}/${path.basename(rawFile)} : ${w}`);
           return { code: `export default ${JSON.stringify(hidden ? null : meta)};`, moduleType: "js" };
         }
         return { code: `export default ${JSON.stringify(hidden ? "" : body)};`, moduleType: "js" };
@@ -130,62 +173,71 @@ export default function blogPlugin(): Plugin {
         })
       );
 
-      // Une page par article
-      for (const { meta, dir } of posts) {
-        let image = DEFAULT_OG_IMAGE;
-        let imageSize: { width: number; height: number } | undefined = { width: 1200, height: 630 };
+      // Image de partage d'un article : sa couverture, sinon l'image par défaut du site.
+      const shareImage = (meta: PostMeta, dir: string) => {
+        if (!meta.cover) return { image: DEFAULT_OG_IMAGE, imageSize: { width: 1200, height: 630 } };
+        if (/^https?:\/\//.test(meta.cover)) return { image: meta.cover, imageSize: undefined };
+        if (meta.cover.startsWith("/")) return { image: SITE_URL + meta.cover, imageSize: undefined };
+        const fileName = emittedAssets.get(toPosix(path.resolve(dir, meta.cover)));
+        if (fileName) return { image: `${SITE_URL}/${fileName}`, imageSize: sizes.get(fileName) };
+        this.warn(`[blog] ${meta.slug} : image de couverture introuvable (${meta.cover}) — vérifie le nom du fichier (majuscules comprises)`);
+        return { image: DEFAULT_OG_IMAGE, imageSize: { width: 1200, height: 630 } };
+      };
 
-        if (meta.cover) {
-          if (/^https?:\/\//.test(meta.cover)) {
-            image = meta.cover;
-            imageSize = undefined;
-          } else if (meta.cover.startsWith("/")) {
-            image = SITE_URL + meta.cover;
-            imageSize = undefined;
-          } else {
-            const fileName = emittedAssets.get(toPosix(path.resolve(dir, meta.cover)));
-            if (fileName) {
-              image = `${SITE_URL}/${fileName}`;
-              imageSize = sizes.get(fileName);
-            } else {
-              this.warn(`[blog] ${meta.slug} : image de couverture introuvable (${meta.cover}) — vérifie le nom du fichier (majuscules comprises)`);
-            }
-          }
-        }
+      // Une page par article, et une par traduction anglaise (/en/blog/<slug>).
+      const translated: PostMeta[] = [];
+      for (const { meta: original, dir } of posts) {
+        const translation = readTranslation(dir)?.meta;
+        if (translation) translated.push(translation);
 
-        const url = `${SITE_URL}/blog/${meta.slug}`;
-        const jsonLd = {
-          "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          headline: meta.title,
-          description: meta.excerpt,
-          datePublished: meta.date,
-          dateModified: meta.updated ?? meta.date,
-          inLanguage: meta.lang,
-          image,
-          url,
-          mainEntityOfPage: url,
-          keywords: meta.tags.join(", "),
-          author: { "@type": "Person", name: SITE_NAME, url: `${SITE_URL}/` },
-        };
+        const frUrl = `${SITE_URL}/blog/${original.slug}`;
+        const enUrl = `${SITE_URL}/en/blog/${original.slug}`;
+        const alternates = translation
+          ? [
+              { hreflang: original.lang, href: frUrl },
+              { hreflang: "en", href: enUrl },
+              { hreflang: "x-default", href: frUrl },
+            ]
+          : undefined;
 
-        writeFile(
-          path.join(outDir, "blog", meta.slug, "index.html"),
-          withMeta(template, {
-            title: `${meta.title} — ${SITE_NAME}`,
-            description: meta.excerpt || meta.title,
-            url,
-            lang: meta.lang,
-            type: "article",
+        for (const meta of translation ? [original, translation] : [original]) {
+          const isEnglishVersion = meta === translation;
+          const url = isEnglishVersion ? enUrl : frUrl;
+          const { image, imageSize } = shareImage(meta, dir);
+          const jsonLd = {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: meta.title,
+            description: meta.excerpt,
+            datePublished: meta.date,
+            dateModified: meta.updated ?? meta.date,
+            inLanguage: meta.lang,
             image,
-            imageSize,
-            imageAlt: meta.coverAlt ?? meta.title,
-            publishedTime: meta.date,
-            modifiedTime: meta.updated,
-            tags: meta.tags,
-            jsonLd,
-          })
-        );
+            url,
+            mainEntityOfPage: url,
+            keywords: meta.tags.join(", "),
+            author: { "@type": "Person", name: SITE_NAME, url: `${SITE_URL}/` },
+          };
+
+          writeFile(
+            path.join(outDir, ...(isEnglishVersion ? ["en"] : []), "blog", meta.slug, "index.html"),
+            withMeta(template, {
+              title: `${meta.title} — ${SITE_NAME}`,
+              description: meta.excerpt || meta.title,
+              url,
+              lang: meta.lang,
+              type: "article",
+              image,
+              imageSize,
+              imageAlt: meta.coverAlt ?? meta.title,
+              publishedTime: meta.date,
+              modifiedTime: meta.updated,
+              tags: meta.tags,
+              jsonLd,
+              alternates,
+            })
+          );
+        }
       }
 
       // Un slug inconnu (/blog/xxx) tombe sur cette page : l'appli affiche alors sa page 404.
@@ -198,12 +250,15 @@ export default function blogPlugin(): Plugin {
         const entries = [
           sitemapEntry(`${SITE_URL}/blog`, latest ? latest.updated ?? latest.date : undefined, "0.7"),
           ...posts.map(({ meta }) => sitemapEntry(`${SITE_URL}/blog/${meta.slug}`, meta.updated ?? meta.date, "0.6")),
+          ...translated.map((meta) => sitemapEntry(`${SITE_URL}/en/blog/${meta.slug}`, meta.updated ?? meta.date, "0.6")),
         ].join("");
         const sitemap = fs.readFileSync(sitemapPath, "utf8").replace("</urlset>", `${entries}</urlset>`);
         fs.writeFileSync(sitemapPath, sitemap);
       }
 
-      config.logger.info(`\n[blog] ${posts.length} article(s) publié(s), pages de partage générées.`);
+      config.logger.info(
+        `\n[blog] ${posts.length} article(s) publié(s), dont ${translated.length} traduit(s) en anglais ; pages de partage générées.`
+      );
     },
   };
 }
@@ -258,6 +313,8 @@ type PageMeta = {
   modifiedTime?: string;
   tags?: string[];
   jsonLd?: object;
+  /** Versions dans d'autres langues (balises hreflang) */
+  alternates?: { hreflang: string; href: string }[];
 };
 
 const setMeta = (html: string, attr: "name" | "property", key: string, value: string) => {
@@ -304,6 +361,13 @@ export const withMeta = (template: string, page: PageMeta) => {
     for (const tag of page.tags ?? []) {
       html = html.replace("</head>", () => `  <meta property="article:tag" content="${escapeAttr(tag)}" />\n</head>`);
     }
+  }
+
+  for (const alt of page.alternates ?? []) {
+    html = html.replace(
+      "</head>",
+      () => `  <link rel="alternate" hreflang="${alt.hreflang}" href="${escapeAttr(alt.href)}" />\n</head>`
+    );
   }
 
   if (page.jsonLd) {

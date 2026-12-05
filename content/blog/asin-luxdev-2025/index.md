@@ -12,10 +12,15 @@ draft: false
 
 En septembre 2025, j'ai participé au **hackathon IA organisé par l'ASIN avec Luxdev**, au sein de l'équipe **Les Mentats**. Le sujet : le foncier au Bénin, et plus précisément les litiges, les documents et l'information autour des parcelles.
 
-J'y étais **développeur frontend**.
+J'y étais **développeur frontend**. C'était aussi mon **tout premier hackathon**.
 
 - **Démo en ligne** : [les-mentats-luxdev-hackaton-ia-2025.vercel.app](https://les-mentats-luxdev-hackaton-ia-2025.vercel.app/)
 - **Code source** : [sur GitHub](https://github.com/elonmelonm/les_mentats-luxdev-hackaton-ia-2025)
+
+![Jour 1 : l'entrée d'Epitech](./photos/jour1-epitech.jpg)
+![Jour 1 : les équipes au travail](./photos/jour1-equipes.jpg)
+
+*Images tirées de la vidéo du Hackathon IA.*
 
 ## Le problème
 
@@ -42,6 +47,17 @@ Le backend (FastAPI, OCR, traitement géospatial) faisait le travail lourd. J'é
 - la **saisie des coordonnées**, avec un contrôle que les points tombent bien au Bénin ;
 - l'**affichage des résultats** couche par couche, avec des indicateurs visuels clairs pour chaque empiètement ;
 - le **branchement à l'API** : envoi des images et des coordonnées, gestion des erreurs et des délais de réponse.
+
+## Mon premier hackathon
+
+Une expérience vraiment stressante, et tout aussi enrichissante. J'ai gardé ces photos : voici quelques souvenirs de ces journées.
+
+![Image du hackathon](./photos/concentration.jpg)
+
+![Prise de parole devant les participants](./photos/salle-prise-de-parole.jpg)
+![Une présentation devant la salle](./photos/salle-presentation.jpg)
+![Les participants, pendant une présentation](./photos/salle-public.jpg)
+![La salle suit les échanges sur grand écran](./photos/salle-grand-ecran.jpg)
 
 ## Ce que j'en retiens
 

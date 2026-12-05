@@ -3,6 +3,7 @@ import { translations, type Lang } from "./translations";
 
 type LanguageContextValue = {
   lang: Lang;
+  setLang: (lang: Lang) => void;
   toggleLanguage: () => void;
   t: (typeof translations)[Lang];
 };
@@ -29,7 +30,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const toggleLanguage = () => setLang((l) => (l === "fr" ? "en" : "fr"));
 
   return (
-    <LanguageContext.Provider value={{ lang, toggleLanguage, t: translations[lang] }}>
+    <LanguageContext.Provider value={{ lang, setLang, toggleLanguage, t: translations[lang] }}>
       {children}
     </LanguageContext.Provider>
   );

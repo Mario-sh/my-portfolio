@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Award, BookOpen, BriefcaseBusiness, Check, Gr
 import { personalInfo } from "../data/userData";
 import { timelineContent, type TimelineEntry } from "../i18n/content";
 import { useLanguage } from "../i18n/LanguageContext";
-import { formatPostDate, getPost, resolvePostAsset } from "../blog/posts";
+import { formatPostDate, getPost, postPath, resolvePostAsset } from "../blog/posts";
 import { certificates, certificateText, getCertificate } from "../certificates/certificates";
 import SectionHeading from "../components/SectionHeading";
 
@@ -184,7 +184,7 @@ type TimelineItemProps = {
 };
 
 const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   const reduceMotion = useReducedMotion();
@@ -195,7 +195,7 @@ const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
 
   const { icon: Icon, text, node } = typeStyle[item.type];
   const hasMore = typeof item.more === "string";
-  const story = getPost(item.story);
+  const story = getPost(item.story, lang);
   const cover = story ? resolvePostAsset(story.slug, story.cover) : undefined;
   const certificate = getCertificate(item.certificate);
   const typeLabel = t.about.types[item.type];
@@ -261,7 +261,7 @@ const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
               )}
               {story && (
                 <Link
-                  to={`/blog/${story.slug}`}
+                  to={postPath(story.slug, lang)}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700 dark:text-amber-400 hover:underline underline-offset-4"
                 >
                   <BookOpen size={15} aria-hidden />
@@ -295,7 +295,7 @@ const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
         {/* Aperçu du projet raconté dans le récit (même lien que « Lire le récit ») */}
         {cover && story && (
           <Link
-            to={`/blog/${story.slug}`}
+            to={postPath(story.slug, lang)}
             tabIndex={-1}
             aria-hidden
             className="hidden sm:block self-start mt-1 overflow-hidden rounded-xl border border-border bg-card"

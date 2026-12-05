@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, BookOpen, Download, FileText, Maximize2 } from "lucide-react";
 import { certificateText, getCertificate } from "../certificates/certificates";
-import { formatPostDate, getPost } from "../blog/posts";
+import { formatPostDate, getPost, postPath } from "../blog/posts";
 import Lightbox from "../components/blog/Lightbox";
 import CopyButton from "../components/CopyButton";
 import { personalInfo } from "../data/userData";
@@ -70,7 +70,7 @@ const Certificate = () => {
             </>
           )}
           {story && (
-            <Link to={`/blog/${story.slug}`} className="btn btn-secondary btn-sm">
+            <Link to={postPath(story.slug, lang)} className="btn btn-secondary btn-sm">
               <BookOpen size={15} aria-hidden />
               {t.blog.readStory}
             </Link>

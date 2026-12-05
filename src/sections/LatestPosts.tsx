@@ -1,17 +1,16 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { posts } from "../blog/posts";
+import { getPosts } from "../blog/posts";
 import PostCard from "../components/blog/PostCard";
 import { useLanguage } from "../i18n/LanguageContext";
 import SectionHeading from "../components/SectionHeading";
 
 /** Aperçu des derniers articles sur la page d'accueil (masqué tant qu'aucun article n'est publié). */
 const LatestPosts = () => {
-  const { t } = useLanguage();
-  if (posts.length === 0) return null;
-
-  const latest = posts.slice(0, 3);
+  const { t, lang } = useLanguage();
+  const latest = getPosts(lang).slice(0, 3);
+  if (latest.length === 0) return null;
 
   return (
     <section id="blog" className="relative z-10 pt-12 pb-10 md:pt-16 md:pb-12 scroll-mt-24">

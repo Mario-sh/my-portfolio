@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import clsx from "clsx";
 import { Link, useSearchParams } from "react-router-dom";
-import { posts, type PostCategory } from "../blog/posts";
+import { getPosts, type PostCategory } from "../blog/posts";
 import PostCard, { postCategoryStyle } from "../components/blog/PostCard";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -11,7 +11,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 const CATEGORIES = Object.keys(postCategoryStyle) as PostCategory[];
 
 const Blog = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const posts = getPosts(lang);
   const [searchParams, setSearchParams] = useSearchParams();
   useDocumentTitle(`${t.blog.heading} — Mario Lokossou`);
 

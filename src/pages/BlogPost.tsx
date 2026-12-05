@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Github, Link2, Linkedin } from "lucide-react";
-import { getPost, loadPostBody, posts, resolvePostAsset } from "../blog/posts";
+import { getPost, getPosts, hasEnglish, loadPostBody, postPath, resolvePostAsset } from "../blog/posts";
 import { renderPostMarkdown } from "../blog/markdown";
 import { CategoryBadge, PostMetaLine } from "../components/blog/PostCard";
 import Lightbox, { type LightboxImage } from "../components/blog/Lightbox";
@@ -15,10 +15,34 @@ import NotFound from "./NotFound";
 
 const BlogPost = () => {
   const { slug } = useParams();
-  const post = getPost(slug);
-  const { t, lang } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const navigate = useNavigate();
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
+
+  // /en/blog/<slug> = version anglaise, /blog/<slug> = version originale.
+  const urlLang = pathname.startsWith("/en/") ? "en" : "fr";
+  const original = getPost(slug);
+  const bilingual = !!original && hasEnglish(original.slug);
+  const post = original && bilingual ? getPost(original.slug, urlLang) : original;
+
+  // Arrivée sur un article traduit : la langue de l'adresse devient celle du site.
+  // (Un article sans traduction ouvert en /en/… revient à son adresse normale.)
+  useEffect(() => {
+    if (!original) return;
+    if (!bilingual) {
+      if (urlLang === "en") navigate(`/blog/${original.slug}`, { replace: true });
+      return;
+    }
+    if (lang !== urlLang) setLang(urlLang);
+  }, [original?.slug, urlLang]);
+
+  // Bouton FR/EN pressé sur un article traduit : on passe à l'adresse de l'autre version.
+  const previousLang = useRef(lang);
+  useEffect(() => {
+    const toggled = previousLang.current !== lang;
+    previousLang.current = lang;
+    if (toggled && bilingual && original && lang !== urlLang) navigate(postPath(original.slug, lang), { replace: true });
+  }, [lang]);
 
   const [body, setBody] = useState<string | null>(null);
   const [images, setImages] = useState<LightboxImage[]>([]);
@@ -32,13 +56,13 @@ const BlogPost = () => {
     if (!post) return;
     let cancelled = false;
     setBody(null);
-    loadPostBody(post.slug).then((text) => {
+    loadPostBody(post.slug, post.lang).then((text) => {
       if (!cancelled) setBody(text);
     });
     return () => {
       cancelled = true;
     };
-  }, [post?.slug]);
+  }, [post?.slug, post?.lang]);
 
   const rendered = useMemo(
     () =>
@@ -66,11 +90,12 @@ const BlogPost = () => {
   if (!post) return <NotFound />;
 
   const cover = resolvePostAsset(post.slug, post.cover);
-  const index = posts.findIndex((p) => p.slug === post.slug);
-  const newer = index > 0 ? posts[index - 1] : undefined;
-  const older = index < posts.length - 1 ? posts[index + 1] : undefined;
+  const list = getPosts(lang);
+  const index = list.findIndex((p) => p.slug === post.slug);
+  const newer = index > 0 ? list[index - 1] : undefined;
+  const older = index < list.length - 1 ? list[index + 1] : undefined;
   const project = projectContent[lang].find((p) => p.story === post.slug);
-  const shareUrl = `${personalInfo.siteUrl}/blog/${post.slug}`;
+  const shareUrl = `${personalInfo.siteUrl}${postPath(post.slug, bilingual ? urlLang : "fr")}`;
   const toc = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 
   const onArticleClick = async (e: MouseEvent<HTMLElement>) => {
@@ -238,7 +263,7 @@ const BlogPost = () => {
             <nav className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {older ? (
                 <Link
-                  to={`/blog/${older.slug}`}
+                  to={postPath(older.slug, lang)}
                   className="group p-5 rounded-3xl border border-border bg-card hover:bg-card-strong transition-colors"
                 >
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
@@ -251,7 +276,7 @@ const BlogPost = () => {
               )}
               {newer && (
                 <Link
-                  to={`/blog/${newer.slug}`}
+                  to={postPath(newer.slug, lang)}
                   className="group p-5 rounded-3xl border border-border bg-card hover:bg-card-strong transition-colors sm:text-right"
                 >
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">

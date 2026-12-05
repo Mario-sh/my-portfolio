@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { Link } from "react-router-dom";
 import { projectContent, type ProjectEntry } from "../i18n/content";
 import { useLanguage } from "../i18n/LanguageContext";
-import { getPost } from "../blog/posts";
+import { getPost, postPath } from "../blog/posts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import SectionHeading from "../components/SectionHeading";
 
@@ -112,7 +112,7 @@ const Projects = ({ limit, asPage = false }: Props) => {
                 {(story || project.github || project.live) && (
                   <div className="mt-5 pt-5 border-t border-border flex flex-wrap items-center gap-2">
                     {story && (
-                      <Link to={`/blog/${story.slug}`} className="btn btn-secondary btn-sm">
+                      <Link to={postPath(story.slug, lang)} className="btn btn-secondary btn-sm">
                         <BookOpen size={15} aria-hidden />
                         {t.blog.readStory}
                       </Link>

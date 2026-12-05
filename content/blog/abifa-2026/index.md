@@ -14,6 +14,10 @@ Trois jours pour transformer une idée en produit. Du 26 au 28 novembre 2026, j'
 
 Le défi : imaginer et développer une solution autour de l'intelligence artificielle, de l'innovation et de l'entrepreneuriat au service de la jeunesse. Notre réponse s'appelle **Azɔ̀**.
 
+![La salle du hackathon](./photos/salle-vue-ensemble.jpg)
+![Les équipes au travail](./photos/salle-equipes.jpg)
+![Un échange avec une équipe](./photos/salle-echanges.jpg)
+
 ## Azɔ̀ en une phrase
 
 Une marketplace de services, dans l'esprit d'Upwork ou de Fiverr, mais pensée pour les réalités du Bénin : un **talent**, artisan ou professionnel du numérique, y montre son savoir-faire ; un **client** y décrit son besoin et trouve la bonne personne, dans sa langue.
@@ -22,6 +26,8 @@ Notre slogan résume l'idée : *ton talent, ton travail, dans ta langue.*
 
 - **Démo en ligne** : [azo-abifa-2026.vercel.app](https://azo-abifa-2026.vercel.app/)
 - **Code source** : [github.com/Mario-sh/azo-abifa-2026](https://github.com/Mario-sh/azo-abifa-2026)
+
+![La page d'accueil d'Azɔ̀ pendant le hackathon](./photos/ecran-accueil.jpg)
 
 ## Les quatre piliers
 
@@ -36,6 +42,8 @@ Notre slogan résume l'idée : *ton talent, ton travail, dans ta langue.*
 ## Mon rôle
 
 J'ai travaillé côté **frontend et backend**, et sur **l'intégration du modèle d'IA** dans l'application. L'application tourne sur Next.js et TypeScript, avec Supabase (Postgres) pour les données.
+
+![L'inscription : commander, ou proposer son travail](./photos/ecran-inscription.jpg)
 
 ## L'IA comprend et explique. Elle ne classe pas.
 
@@ -63,7 +71,11 @@ Pour que la démo ne tombe jamais, chaque appel au modèle a un **plan de repli*
 
 Le fon était au cœur du projet, et c'est aussi là qu'on a posé la règle la plus stricte : **aucune phrase en fon n'est inventée par l'IA**. Les textes de l'interface en fon doivent être validés par un locuteur natif ; tant que ce n'est pas le cas, l'application affiche le français à la place. En fon, l'assistant ne génère pas de texte libre : il assemble des phrases déjà traduites.
 
+![L'assistant d'Azɔ̀, en fon](./photos/ecran-assistant-fon.jpg)
+
 Côté voix, la dictée et la lecture à voix haute fonctionnent en français et en anglais directement dans le navigateur. Pour le fon, nous avons écrit un service vocal séparé (reconnaissance et synthèse, en Python avec FastAPI), mais il n'était pas encore déployé à la fin des trois jours. C'est la suite logique du projet.
+
+![Le service vocal en Python, en plein développement](./photos/ecran-code.jpg)
 
 ## La confiance, jusqu'au dernier franc
 

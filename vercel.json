@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/blog", "destination": "/blog/index.html" },
     { "source": "/blog/:slug", "destination": "/blog/:slug/index.html" },
+    { "source": "/en/blog/:slug", "destination": "/en/blog/:slug/index.html" },
     { "source": "/certificats/:slug", "destination": "/certificats/:slug/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]

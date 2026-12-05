@@ -36,6 +36,34 @@ draft: true                 # true = visible seulement en local ; false = publi�
 - `draft: true` : le post n'apparaît qu'en local (`pnpm dev`), avec un badge « Brouillon ». Passe à `false` pour le publier.
 - Après publication, si tu modifies le post, tu peux ajouter `updated: 2026-06-01`.
 
+## La version anglaise (facultative)
+
+Pour traduire un post, ajoute un fichier `index.en.md` à côté de `index.md` :
+
+```
+content/blog/mon-post/
+  index.md        ← l'original, en français
+  index.en.md     ← la traduction anglaise
+  cover.jpg       ← les photos servent aux deux versions
+```
+
+Son en-tête n'a besoin que des textes à traduire, le reste (date, catégorie, couverture) vient de l'original :
+
+```md
+---
+title: "My title"
+excerpt: "One or two sentences, shown in the list and in the LinkedIn / X preview."
+coverAlt: "Description of the cover photo"
+tags: [hackathon, ai]          # facultatif : sinon, les tags de l'original
+---
+```
+
+- La traduction est publiée à `mariolokossou.com/en/blog/mon-post`, avec son propre aperçu LinkedIn / X en anglais :
+  c'est ce lien-là à partager avec un public anglophone.
+- Quand le site est en anglais, la liste et les cartes affichent la traduction ; le bouton FR/EN passe d'une version à l'autre.
+- `draft: true` dans `index.en.md` garde la traduction en local le temps de la finir ; un original en brouillon cache aussi sa traduction.
+- Sans `index.en.md`, le post s'affiche en français sur le site anglais, avec une petite étiquette « FR ».
+
 ## Les photos
 
 Mets les photos dans le dossier du post, puis :
