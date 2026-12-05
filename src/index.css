@@ -14,7 +14,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light theme (default) — fond gris-bleu doux, cartes blanches qui se détachent, accent bleu */
+/* Light theme (au choix du visiteur ; le site s'ouvre en sombre) — fond gris-bleu doux, cartes blanches qui se détachent, accent bleu */
 :root {
   color-scheme: light;
   --background: #f2f4f7;
@@ -28,7 +28,7 @@
   --ring: var(--primary);
 }
 
-/* Dark theme — dominant near-black, same blue accent */
+/* Dark theme (par défaut) — dominant near-black, same blue accent */
 .dark {
   color-scheme: dark;
   --background: #0a0a0b;

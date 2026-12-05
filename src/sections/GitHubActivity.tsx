@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Github } from "lucide-react";
-import contributions from "virtual:github-contributions";
+import buildContributions from "virtual:github-contributions";
+import { CONTRIBUTIONS_API, isContributions } from "../../api/github-contributions";
 import SectionHeading from "../components/SectionHeading";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -21,11 +22,29 @@ const levelFill = [
   "var(--primary)",
 ];
 
-/** Graphe des contributions GitHub (données récupérées au build, voir tools/github-plugin.ts). */
+/**
+ * Graphe des contributions GitHub. Il s'affiche tout de suite avec les données du dernier build,
+ * puis se met à jour avec celles de la fonction /api/github-contributions si elles sont plus
+ * récentes (voir tools/github-plugin.ts et api/github-contributions.ts).
+ */
 const GitHubActivity = () => {
   const { t, lang } = useLanguage();
   const scrollRef = useRef<HTMLDivElement>(null);
   const locale = lang === "fr" ? "fr-FR" : "en-US";
+  const [contributions, setContributions] = useState(buildContributions);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(CONTRIBUTIONS_API, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((fresh: unknown) => {
+        if (!isContributions(fresh)) return;
+        setContributions((current) => (!current || fresh.fetchedAt > current.fetchedAt ? fresh : current));
+      })
+      // GitHub ou la fonction indisponible : on garde simplement les données du build.
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const layout = useMemo(() => {
     if (!contributions || contributions.days.length === 0) return null;
@@ -78,7 +97,7 @@ const GitHubActivity = () => {
       width: LEFT + cols * STEP - GAP,
       height: TOP + 7 * STEP - GAP,
     };
-  }, [locale, t]);
+  }, [contributions, locale, t]);
 
   // Sur mobile le graphe défile horizontalement : on montre d'abord les semaines les plus récentes.
   useEffect(() => {

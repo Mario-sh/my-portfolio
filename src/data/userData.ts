@@ -116,7 +116,7 @@ export const contactItems = [
   {
     icon: Link2Icon,
     label: "Discord",
-    value: "_shadow_404",
+    value: "mvrio_h4ck",
     // Discord n'expose plus de profil public par pseudo depuis le passage aux "display names" ;
     // pas de lien cliquable possible, on affiche juste le pseudo.
     href: undefined,

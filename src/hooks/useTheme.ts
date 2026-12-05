@@ -1,24 +1,52 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
+/**
+ * Le site s'ouvre en mode sombre. Seul un choix fait avec le bouton de thème est mémorisé,
+ * sous cette clé (le script en tête de index.html la lit avant le premier affichage).
+ */
+const STORAGE_KEY = "theme-choice";
+// Ancienne clé, écrite automatiquement à chaque visite : elle ne reflète pas un vrai choix.
+const LEGACY_KEY = "theme";
+
 const getInitialTheme = (): Theme => {
-  if (typeof window === "undefined") return "light";
-  const saved = localStorage.getItem("theme");
-  if (saved === "light" || saved === "dark") return saved;
-  // Le mode clair est le thème par défaut du site, indépendamment des préférences système.
-  return "light";
+  if (typeof window === "undefined") return "dark";
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
 };
 
 export const useTheme = () => {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  useEffect(() => {
+    try {
+      localStorage.removeItem(LEGACY_KEY);
+    } catch {
+      /* stockage indisponible (navigation privée stricte) : rien à nettoyer */
+    }
+  }, []);
+
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* le choix vaut pour cette visite seulement */
+    }
+  }, []);
+
+  const toggleTheme = useCallback(
+    () => setTheme(theme === "dark" ? "light" : "dark"),
+    [setTheme, theme]
+  );
 
   return { theme, setTheme, toggleTheme };
 };

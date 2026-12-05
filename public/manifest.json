@@ -4,7 +4,7 @@
   "description": "Portfolio de Mario Lokossou — Software Engineering Student · Full-Stack & AI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f4f7",
+  "background_color": "#0a0a0b",
   "theme_color": "#2952d6",
   "orientation": "portrait",
   "scope": "/",
