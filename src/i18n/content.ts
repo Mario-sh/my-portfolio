@@ -214,6 +214,7 @@ export const projectContent: Record<Lang, ProjectEntry[]> = {
       tech: ["PHP", "AJAX"],
       github: "https://github.com/Mario-sh/TheSocialNetwork",
       category: "university",
+      story: "thesocialnetwork",
     },
     {
       name: "BiblioTech",
@@ -297,6 +298,7 @@ export const projectContent: Record<Lang, ProjectEntry[]> = {
       tech: ["PHP", "AJAX"],
       github: "https://github.com/Mario-sh/TheSocialNetwork",
       category: "university",
+      story: "thesocialnetwork",
     },
     {
       name: "BiblioTech",
