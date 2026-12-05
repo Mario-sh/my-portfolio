@@ -19,6 +19,7 @@ export const translations: Record<
     };
     hero: {
       role: string;
+      remote: string;
       bio: string;
       ctaContact: string;
       ctaResume: string;
@@ -147,6 +148,7 @@ export const translations: Record<
     },
     hero: {
       role: "Étudiant en ingénierie logicielle · Full-stack & IA",
+      remote: "Ouvert au télétravail",
       bio: "Étudiant en L3 architecture logicielle à l'ESGIS. Je construis des apps web fullstack et j'intègre des capacités IA concrètes (APIs LLM, assistants contextuels). Ouvert à un stage Software Engineer / AI pour 2026–2027.",
       ctaContact: "Discutons ensemble",
       ctaResume: "Voir mon CV",
@@ -275,6 +277,7 @@ export const translations: Record<
     },
     hero: {
       role: "Software Engineering Student · Full-Stack & AI",
+      remote: "Open to remote work",
       bio: "Third-year software architecture student at ESGIS. I build full-stack web apps and ship real AI features (LLM APIs, context-aware assistants). Open to a Software Engineer / AI internship for 2026–2027.",
       ctaContact: "Start a conversation",
       ctaResume: "View my resume",

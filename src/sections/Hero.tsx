@@ -1,4 +1,4 @@
-import { FileText, MapPin, Send } from "lucide-react";
+import { FileText, Globe, MapPin, Send } from "lucide-react";
 import { motion } from "framer-motion";
 import { personalInfo, contactItems, resume } from "../data/userData";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -37,9 +37,15 @@ const Hero = () => {
           {personalInfo.name}
         </h1>
         <p className="mt-4 text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight text-muted">{t.hero.role}</p>
-        <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-muted">
-          <MapPin size={16} aria-hidden />
-          {personalInfo.location}
+        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin size={16} aria-hidden />
+            {personalInfo.location}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Globe size={16} aria-hidden />
+            {t.hero.remote}
+          </span>
         </p>
 
         <p className="mt-5 text-base md:text-lg text-muted leading-relaxed max-w-xl">{t.hero.bio}</p>
