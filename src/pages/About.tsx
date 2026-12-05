@@ -2,7 +2,7 @@ import { motion, AnimatePresence, useMotionValueEvent, useReducedMotion, useScro
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
-import { ArrowRight, Award, BookOpen, BriefcaseBusiness, Check, GraduationCap, Minus, Plus, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award, BookOpen, BriefcaseBusiness, Check, GraduationCap, Minus, Plus, Trophy } from "lucide-react";
 import { personalInfo } from "../data/userData";
 import { timelineContent, type TimelineEntry } from "../i18n/content";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -246,7 +246,7 @@ const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
             )}
           </AnimatePresence>
 
-          {(hasMore || story || certificate) && (
+          {(hasMore || story || certificate || item.link) && (
             <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5">
               {hasMore && (
                 <button
@@ -276,6 +276,17 @@ const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
                   <Award size={15} aria-hidden />
                   {t.certificates.timelineLink}
                 </Link>
+              )}
+              {item.link && (
+                <a
+                  href={item.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:underline underline-offset-4"
+                >
+                  <ArrowUpRight size={15} aria-hidden />
+                  {item.link.label}
+                </a>
               )}
             </div>
           )}

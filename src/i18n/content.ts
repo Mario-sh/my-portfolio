@@ -13,6 +13,8 @@ export type TimelineEntry = {
   story?: string;
   /** slug d'un certificat (content/certificats/<slug>) obtenu à cette étape */
   certificate?: string;
+  /** site externe lié à l'étape (entreprise, organisation…) */
+  link?: { href: string; label: string };
 };
 
 export const timelineContent: Record<Lang, TimelineEntry[]> = {
@@ -52,8 +54,9 @@ export const timelineContent: Record<Lang, TimelineEntry[]> = {
       more: "Acquisition de bases solides en réseaux, programmation et algorithmique, ainsi qu'en architecture système et bases de données relationnelles, à travers la résolution de problèmes et des projets concrets.",
     },
     {
-      year: "2025",
+      year: "Depuis 2025",
       type: "work",
+      link: { href: "https://ghinel.com", label: "ghinel.com" },
       detail: "Développeur web chez Ghinel, startup dédiée à la préservation culturelle par la technologie.",
       more: "Contribution au développement de solutions numériques pour valoriser et préserver le patrimoine culturel.",
     },
@@ -111,8 +114,9 @@ export const timelineContent: Record<Lang, TimelineEntry[]> = {
       more: "Built solid foundations in networking, programming, and algorithms, as well as system architecture and relational databases, through hands-on problem-solving and real projects.",
     },
     {
-      year: "2025",
+      year: "Since 2025",
       type: "work",
+      link: { href: "https://ghinel.com", label: "ghinel.com" },
       detail: "Web developer at Ghinel, a startup focused on cultural preservation through technology.",
       more: "Contributed digital solutions to promote and preserve cultural heritage.",
     },
