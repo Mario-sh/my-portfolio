@@ -9,8 +9,7 @@ type State = { hasError: boolean };
 const ErrorFallback = () => {
   const { t } = useLanguage();
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center gap-6 px-4 text-center bg-background text-foreground">
-      <span className="text-sm font-black text-red-500 uppercase tracking-[0.3em]">Error</span>
+    <div className="page min-h-screen flex flex-col justify-center gap-4 bg-background text-foreground">
       <h1 className="text-4xl sm:text-6xl font-black tracking-tighter">
         {t.errorBoundary.title}
       </h1>
@@ -19,7 +18,7 @@ const ErrorFallback = () => {
       </p>
       <button
         onClick={() => window.location.assign("/")}
-        className="mt-2 px-8 py-3.5 rounded-xl bg-foreground text-background font-bold text-base hover:opacity-90 active:scale-95 transition-all duration-300"
+        className="btn btn-primary mt-4 self-start"
       >
         {t.errorBoundary.cta}
       </button>

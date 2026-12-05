@@ -45,6 +45,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png" />
 
+  <!-- Applique le thème sombre avant le premier affichage (évite l'éclair blanc) -->
+  <script>
+    try { if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark"); } catch (e) {}
+  </script>
+
   <title>Mario Lokossou — Software Engineering Student · Full-Stack & AI</title>
 
   <script type="application/ld+json">

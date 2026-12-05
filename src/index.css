@@ -35,9 +35,10 @@
   --foreground: #ffffff;
   --muted: #a1a1aa;
   --faint: #6b6f78;
-  --border: rgba(255, 255, 255, 0.1);
-  --card: rgba(255, 255, 255, 0.045);
-  --card-strong: rgba(255, 255, 255, 0.08);
+  /* Surfaces opaques : les cartes ne laissent plus passer le fond */
+  --border: #26262c;
+  --card: #141417;
+  --card-strong: #1c1c21;
   --primary: #3b82f6;
   --ring: var(--primary);
 }
@@ -51,90 +52,426 @@ body {
 }
 
 
-@keyframes reveal {
-  0% {
-    clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
-  }
-
-  100% {
-    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scan {
-  0% {
-    transform: translateY(-150%);
-  }
-
-  100% {
-    transform: translateY(450%);
-  }
-}
-
-@keyframes slowPulse {
-  0%, 100% { 
-    opacity: 0.6; 
-    transform: translate(-50%, -50%) scale(1); 
-  }
-  50% { 
-    opacity: 1; 
-    transform: translate(-50%, -50%) scale(1.1); 
-  }
-}
-
-.animate-pulse-slow {
-  animation: slowPulse 7s ease-in-out infinite;
-}
-
-.animate-fadeInUp {
-  animation: fadeInUp 1s ease-out forwards;
-  animation-delay: 0.4s;
-}
-
 html {
   scroll-behavior: smooth;
+  /* Barre de défilement visible mais discrète, aux couleurs du thème */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
 }
 
-.glow-nav {
-  box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+::selection {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--foreground);
 }
 
-.text-glow {
-  text-shadow: 0 0 24px color-mix(in srgb, currentColor 55%, transparent);
+/* Anneau de focus clavier unique, partout */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
-.no-scrollbar {
-  -ms-overflow-style: none;
-  /* IE/Edge */
-  scrollbar-width: none;
-  /* Firefox */
+p, li {
+  text-wrap: pretty;
 }
 
-::-webkit-scrollbar {
-  display: none;
-}
-
-/* Only apply hover effects at 768px and above (md breakpoint) */
-@media (hover: hover) and (pointer: fine) {
-  .hover-shadow-on-desktop:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transform: scale(1.02);
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
+/* Boutons du site : une seule famille (principal / secondaire), une hauteur, un arrondi */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-[15px] font-semibold whitespace-nowrap select-none transition-colors duration-200;
   }
+  .btn-sm {
+    @apply h-9 px-3.5 text-sm gap-1.5;
+  }
+  .btn-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-700;
+  }
+  .btn-secondary {
+    @apply border border-border bg-card text-foreground hover:bg-card-strong;
+  }
+  /* Conteneur commun : barre du haut, hero, sections et pied de page partagent le même bord */
+  .page {
+    @apply w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Articles du blog (HTML généré depuis le Markdown, voir src/blog/)   */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --code-bg: #f7f8fb;
+  --hl-keyword: #7c3aed;
+  --hl-string: #047857;
+  --hl-number: #b45309;
+  --hl-comment: #8b90a0;
+  --hl-title: #2952d6;
+  --hl-attr: #0e7490;
+  --hl-builtin: #be185d;
+}
+
+.dark {
+  --code-bg: #111114;
+  --hl-keyword: #c4b5fd;
+  --hl-string: #6ee7b7;
+  --hl-number: #fcd34d;
+  --hl-comment: #6b6f78;
+  --hl-title: #93c5fd;
+  --hl-attr: #67e8f9;
+  --hl-builtin: #f9a8d4;
+}
+
+.prose-blog {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--foreground) 86%, var(--background));
+}
+
+@media (min-width: 768px) {
+  .prose-blog {
+    font-size: 1.125rem;
+  }
+}
+
+.prose-blog > * + * {
+  margin-top: 1.35em;
+}
+
+.prose-blog h2,
+.prose-blog h3,
+.prose-blog h4 {
+  position: relative;
+  color: var(--foreground);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  scroll-margin-top: 7rem;
+}
+
+.prose-blog h2 {
+  font-size: 1.75rem;
+  margin-top: 2.2em;
+}
+
+.prose-blog h3 {
+  font-size: 1.35rem;
+  margin-top: 1.9em;
+}
+
+.prose-blog h4 {
+  font-size: 1.125rem;
+  margin-top: 1.7em;
+}
+
+.prose-blog h2 + *,
+.prose-blog h3 + *,
+.prose-blog h4 + * {
+  margin-top: 0.7em;
+}
+
+.prose-blog .post-anchor {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .prose-blog .post-anchor {
+    display: inline;
+    position: absolute;
+    left: -1.1em;
+    color: var(--faint);
+    font-weight: 600;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .prose-blog :is(h2, h3, h4):hover .post-anchor {
+    opacity: 1;
+  }
+}
+
+.prose-blog a:not(.post-anchor) {
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.prose-blog a:not(.post-anchor):hover {
+  text-decoration-color: var(--primary);
+}
+
+.prose-blog strong {
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.prose-blog ul,
+.prose-blog ol {
+  padding-left: 1.4em;
+}
+
+.prose-blog ul {
+  list-style: disc;
+}
+
+.prose-blog ol {
+  list-style: decimal;
+}
+
+.prose-blog li + li,
+.prose-blog li > ul,
+.prose-blog li > ol {
+  margin-top: 0.45em;
+}
+
+.prose-blog li::marker {
+  color: var(--primary);
+}
+
+.prose-blog blockquote {
+  border-left: 3px solid var(--primary);
+  padding: 0.15em 0 0.15em 1.2em;
+  color: var(--muted);
+}
+
+.prose-blog hr {
+  border: 0;
+  height: 1px;
+  background: var(--border);
+  margin: 3em 0;
+}
+
+.prose-blog :not(pre) > code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-ligatures: none;
+  font-size: 0.85em;
+  background: var(--card-strong);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+}
+
+/* Blocs de code */
+.post-code {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.post-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+}
+
+.post-code-head button {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.post-code-head button:hover {
+  color: var(--foreground);
+}
+
+.post-code pre {
+  overflow-x: auto;
+  /* JetBrains Mono transforme -> et => en flèches : on garde les caractères tels qu'écrits */
+  font-variant-ligatures: none;
+  padding: 1rem 1.1rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--foreground);
+}
+
+/* Les barres de défilement sont masquées sur tout le site ; on les réaffiche pour le code. */
+.post-code pre::-webkit-scrollbar,
+.post-table::-webkit-scrollbar {
+  display: block;
+  height: 8px;
+}
+
+.post-code pre::-webkit-scrollbar-thumb,
+.post-table::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag {
+  color: var(--hl-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-char.escape_ {
+  color: var(--hl-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--hl-number);
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name {
+  color: var(--hl-title);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--hl-attr);
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-title.class_ {
+  color: var(--hl-builtin);
+}
+
+.hljs-deletion {
+  color: #e11d48;
+}
+
+/* Photos */
+.post-figure img,
+.post-gallery-item img {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--card-strong);
+  cursor: zoom-in;
+}
+
+.post-figure img {
+  border-radius: 1.25rem;
+}
+
+.post-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+/* Sur mobile (2 colonnes), une dernière photo seule prend toute la largeur */
+@media (max-width: 639px) {
+  .post-gallery > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 640px) {
+  .post-gallery[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.post-gallery-item img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.9rem;
+}
+
+.post-figure figcaption,
+.post-gallery-item figcaption {
+  margin-top: 0.6em;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.post-figure figcaption {
+  text-align: center;
+}
+
+.post-gallery-item figcaption {
+  font-size: 0.8rem;
+}
+
+/* Sur grand écran, photos un peu plus larges que la colonne de texte */
+@media (min-width: 1024px) {
+  .prose-blog > .post-figure,
+  .prose-blog > .post-gallery {
+    margin-left: -2rem;
+    margin-right: -2rem;
+  }
+}
+
+.post-inline-image {
+  display: inline;
+  max-height: 1.6em;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+
+.post-missing-image {
+  display: block;
+  padding: 0.9rem 1rem;
+  border: 1px dashed #f43f5e;
+  border-radius: 0.75rem;
+  color: #e11d48;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+/* Tableaux */
+.post-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.post-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.post-table th,
+.post-table td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.post-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.post-table th {
+  background: var(--card-strong);
+  color: var(--foreground);
+  font-weight: 700;
 }

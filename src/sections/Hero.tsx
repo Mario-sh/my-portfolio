@@ -1,130 +1,103 @@
-"use client";
-import { Send } from "lucide-react";
+import { FileText, MapPin, Send } from "lucide-react";
 import { motion } from "framer-motion";
-import { personalInfo, contactItems } from "../data/userData";
+import { personalInfo, contactItems, resume } from "../data/userData";
 import { useLanguage } from "../i18n/LanguageContext";
 
+// Réseaux avec un vrai lien (Discord n'a pas de profil public : il reste dans Contact).
+const socials = contactItems.filter((item) => item.href);
+const ease = [0.16, 1, 0.3, 1] as const;
+
 const Hero = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   return (
-    <motion.section
+    <section
       id="home"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1 }}
-      className="min-h-[90vh] w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-center px-4 sm:px-6 lg:px-8 gap-12 lg:gap-16 relative z-10 pt-24 pb-20 scroll-mt-20"
+      className="page relative z-10 min-h-[88svh] flex flex-col md:flex-row items-start md:items-center justify-center gap-12 lg:gap-16 pt-28 pb-14 md:pt-32 md:pb-20 scroll-mt-20"
     >
-      {/* Left Content */}
-      <div className="flex-1 text-left max-w-2xl space-y-4 relative z-10">
-        <div className="space-y-4">
-          {/* Name & Role */}
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.8, ease: "circOut" }}
-            className="text-4xl sm:text-6xl lg:text-8xl font-black leading-[0.9] tracking-tighter text-foreground"
-          >
-            <span className="block">
-              <span className="sm:hidden">{t.hero.intro}</span>
-              {personalInfo.name}
-            </span>
-            <span className="block mt-3 text-muted text-lg sm:text-xl lg:text-2xl leading-snug font-semibold tracking-tight">
-              {personalInfo.role}
-            </span>
-          </motion.h1>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-base md:text-lg text-muted leading-relaxed max-w-lg pt-1"
-          >
-            {t.hero.bio}
-          </motion.p>
-        </div>
-
-        {/* Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="flex flex-col sm:flex-row items-center gap-4 pt-4"
-        >
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <a
-              href="#projects"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-foreground text-background font-bold text-base hover:opacity-90 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 group whitespace-nowrap"
-            >
-              {t.hero.ctaWork}
-            </a>
-
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base transition-all duration-300 flex items-center justify-center gap-2 group whitespace-nowrap"
-            >
-              {t.hero.ctaContact}
-              <Send className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" size={18} />
-            </a>
-          </div>
-
-          {/* Social Icons */}
-          <div className="flex items-center gap-6 sm:gap-5 pt-2 sm:pt-0">
-            <div className="h-5 w-px bg-border hidden sm:block" />
-            {contactItems
-              .filter((i) => ["GitHub", "LinkedIn", "X", "Discord"].includes(i.label))
-              .map((item, idx) => (
-                <a
-                  key={idx}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted hover:text-foreground transition-all hover:scale-110 active:scale-95"
-                  title={item.label}
-                >
-                  <item.icon size={26} strokeWidth={2.2} />
-                </a>
-              ))}
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Right: Avatar */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.92 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.3, duration: 1 }}
-        className="relative flex-shrink-0"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease }}
+        className="flex-1 min-w-0 max-w-2xl"
       >
-        <div className="relative group">
-          {/* Offset frame */}
-          <div className="absolute -bottom-3 -right-3 w-[300px] md:w-[360px] lg:w-[400px] aspect-square rounded-2xl border border-border transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1" />
+        {/* Sur mobile, la grande photo passerait sous la ligne de flottaison : petit portrait près du nom */}
+        <picture className="md:hidden block mb-6">
+          <source srcSet="/assets/avatar-face.webp" type="image/webp" />
+          <img
+            src="/assets/avatar-face.jpg"
+            alt=""
+            width={72}
+            height={72}
+            className="w-[72px] h-[72px] rounded-2xl object-cover border border-border"
+          />
+        </picture>
 
-          {/* Avatar Container */}
-          <div className="relative w-[300px] md:w-[360px] lg:w-[400px] aspect-square rounded-2xl overflow-hidden border border-border shadow-xl bg-card">
-            <picture>
-              <source srcSet={personalInfo.avatarWebpUrl} type="image/webp" />
-              <img
-                src={personalInfo.avatarUrl}
-                alt={`${personalInfo.name} (${personalInfo.fullName})`}
-                className="w-full h-full object-cover scale-[1.02] group-hover:scale-100 transition-transform duration-700"
-              />
-            </picture>
+        <h1 className="font-black tracking-tighter leading-[0.92] text-foreground text-[clamp(2.75rem,min(8vw,12vh),6rem)]">
+          {personalInfo.name}
+        </h1>
+        <p className="mt-4 text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight text-muted">{t.hero.role}</p>
+        <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-muted">
+          <MapPin size={16} aria-hidden />
+          {personalInfo.location}
+        </p>
 
-            <div className="absolute inset-0 bg-gradient-to-t from-background/25 via-transparent to-transparent pointer-events-none" />
+        <p className="mt-5 text-base md:text-lg text-muted leading-relaxed max-w-xl">{t.hero.bio}</p>
+
+        <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3">
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="btn btn-primary"
+          >
+            {t.hero.ctaContact}
+            <Send size={17} aria-hidden />
+          </a>
+          <a href={resume[lang]} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+            <FileText size={17} aria-hidden />
+            {t.hero.ctaResume}
+          </a>
+
+          <div className="flex items-center gap-1 sm:ml-2">
+            {socials.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
+                title={item.label}
+                className="grid place-items-center w-11 h-11 rounded-xl text-muted hover:text-foreground hover:bg-card-strong transition-colors"
+              >
+                <item.icon size={22} aria-hidden />
+              </a>
+            ))}
           </div>
         </div>
       </motion.div>
-    </motion.section>
+
+      {/* Portrait recadré sur le visage : moins d'aplat noir, surtout en thème clair */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.9, ease }}
+        className="hidden md:block shrink-0"
+      >
+        <picture>
+          <source srcSet={personalInfo.avatarWebpUrl} type="image/webp" />
+          <img
+            src={personalInfo.avatarUrl}
+            alt={`${personalInfo.name} (${personalInfo.fullName})`}
+            width={800}
+            height={800}
+            className="w-[260px] lg:w-[330px] aspect-[4/5] object-cover object-[78%_50%] rounded-3xl border border-border shadow-[0_30px_60px_-30px_rgba(15,23,42,0.6)]"
+          />
+        </picture>
+      </motion.div>
+    </section>
   );
 };
 

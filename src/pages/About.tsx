@@ -1,163 +1,304 @@
-"use client";
-
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { useCallback, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import clsx from "clsx";
+import { ArrowRight, Award, BookOpen, BriefcaseBusiness, Check, GraduationCap, Minus, Plus, Trophy } from "lucide-react";
 import { personalInfo } from "../data/userData";
-import { timelineContent } from "../i18n/content";
-import { useState } from "react";
-import { Plus, Minus } from "lucide-react";
+import { timelineContent, type TimelineEntry } from "../i18n/content";
 import { useLanguage } from "../i18n/LanguageContext";
+import { formatPostDate, getPost, resolvePostAsset } from "../blog/posts";
+import { certificates, certificateText, getCertificate } from "../certificates/certificates";
+import SectionHeading from "../components/SectionHeading";
+
+/** "2026–2027" → "2026", "Sept. 2025" → "2025" */
+const startYear = (year: string) => year.match(/\d{4}/)?.[0] ?? year;
+
+// Mêmes couleurs que les catégories des cartes Projets (hackathon violet, formation émeraude, pro bleu).
+const typeStyle: Record<TimelineEntry["type"], { icon: typeof Trophy; text: string; node: string }> = {
+  education: {
+    icon: GraduationCap,
+    text: "text-emerald-700 dark:text-emerald-300",
+    node: "bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300",
+  },
+  hackathon: {
+    icon: Trophy,
+    text: "text-violet-700 dark:text-violet-300",
+    node: "bg-violet-500/15 border-violet-500/50 text-violet-700 dark:text-violet-300",
+  },
+  work: {
+    icon: BriefcaseBusiness,
+    text: "text-blue-700 dark:text-blue-300",
+    node: "bg-blue-500/15 border-blue-500/50 text-blue-700 dark:text-blue-300",
+  },
+};
 
 const About = () => {
-  const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const { t, lang } = useLanguage();
   const timeline = timelineContent[lang];
 
-  const toggleExpand = (index: number) => {
-    setExpandedIds((prev) => ({ ...prev, [index]: !prev[index] }));
-  };
+  // Étape en cours de lecture : la colonne de gauche affiche son année pendant le défilement.
+  const [active, setActive] = useState(0);
+  const onReach = useCallback((index: number, reached: boolean) => {
+    setActive((prev) => (reached ? Math.max(prev, index) : prev >= index ? Math.max(0, index - 1) : prev));
+  }, []);
+  const current = timeline[Math.min(active, timeline.length - 1)];
+  const CurrentIcon = typeStyle[current.type].icon;
 
   return (
-    <section id="about" className="w-full flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-20 text-foreground relative z-10 scroll-mt-24">
+    <section id="about" className="relative z-10 pt-12 pb-10 md:pt-16 md:pb-12 scroll-mt-24">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="w-full max-w-6xl"
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: "-80px" }}
+        className="page"
       >
-        <div className="flex flex-col items-center mb-12 text-center">
-          <motion.h2
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-3xl md:text-5xl lg:text-6xl font-black mb-6 text-foreground tracking-tighter"
-          >
-            {t.about.heading}
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-base md:text-lg lg:text-xl text-muted max-w-2xl mx-auto font-medium"
-          >
-            {t.about.subheading}
-          </motion.p>
-        </div>
+        <SectionHeading title={t.about.heading} subtitle={t.about.subheading} />
 
-        {/* Intro */}
-        <div className="grid lg:grid-cols-5 gap-12 items-start mb-12">
-          <div className="lg:col-span-3">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1, duration: 0.6 }}
-              className="text-base md:text-xl lg:text-2xl text-muted leading-relaxed font-medium"
-            >
+        {/* Présentation à gauche (fixe au défilement sur grand écran), parcours à droite */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+            <p className="text-base md:text-xl text-muted leading-relaxed">
               {t.about.bioBefore}
               {personalInfo.collegeUrl ? (
                 <a
                   href={personalInfo.collegeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground hover:text-blue-500 underline decoration-blue-500/30 transition-colors"
+                  className="text-foreground underline decoration-border underline-offset-4 hover:decoration-primary transition-colors"
                 >
                   {personalInfo.college}
                 </a>
               ) : (
-                <span className="text-foreground font-bold">{personalInfo.college}</span>
+                <span className="text-foreground font-semibold">{personalInfo.college}</span>
               )}
               {t.about.bioAfter}
-            </motion.p>
-          </div>
+            </p>
 
-          <div className="lg:col-span-2 flex flex-wrap gap-2">
-            {t.about.facts.map((fact, i) => (
-              <motion.div
-                key={fact}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.05, duration: 0.4 }}
-                className="px-3.5 py-2 rounded-lg font-mono text-xs font-semibold uppercase tracking-widest border border-border bg-card text-muted hover:text-foreground hover:border-blue-500/30 transition-all duration-300"
-              >
-                {fact}
-              </motion.div>
-            ))}
-          </div>
-        </div>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+              {t.about.facts.map((fact) => (
+                <li key={fact} className="flex items-start gap-2.5 text-[15px] font-semibold text-foreground">
+                  <Check size={18} className="text-primary mt-0.5 shrink-0" aria-hidden />
+                  {fact}
+                </li>
+              ))}
+            </ul>
 
-        {/* Timeline Header */}
-        <div className="flex flex-col items-center mb-12 text-center">
-          <h3 className="font-mono text-sm font-semibold text-blue-600 uppercase tracking-[0.3em]">
-            {t.about.timelineEyebrow}
-          </h3>
-          <div className="h-px w-24 bg-blue-600/30" />
-        </div>
-
-        {/* Timeline : ligne centrale, cartes alternées gauche/droite en desktop, colonne unique en mobile */}
-        <div className="max-w-4xl mx-auto relative">
-          {/* Ligne centrale */}
-          <div className="absolute left-4 md:left-1/2 top-2 bottom-2 w-px bg-gradient-to-b from-blue-600/50 via-border to-transparent md:-translate-x-1/2" />
-
-          {timeline.map((item, i) => {
-            const hasMore = "more" in item && typeof item.more === "string";
-            const isLeft = i % 2 === 0;
-
-            const card = (
-              <div className="p-5 rounded-3xl border border-border bg-card hover:bg-card-strong hover:border-blue-500/20 transition-all duration-500 relative overflow-hidden">
-                <span className="inline-block mb-2 font-mono text-xs font-semibold text-blue-600 uppercase tracking-widest">
-                  {item.year}
-                </span>
-                <p className="text-lg md:text-xl font-bold text-foreground leading-relaxed">
-                  {item.detail}
-                </p>
-
-                <AnimatePresence>
-                  {expandedIds[i] && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="text-muted mt-2 text-base leading-relaxed"
-                    >
-                      {item.more}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-
-                {hasMore && (
-                  <button
-                    onClick={() => toggleExpand(i)}
-                    className="mt-4 flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-blue-600 hover:text-blue-400 transition-colors"
+            {/* Repère chronologique : suit le parcours pendant le défilement (grand écran) */}
+            <div aria-hidden className="hidden lg:block pt-6 border-t border-border">
+              <div className="relative h-[5.5rem] overflow-hidden">
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.p
+                    key={startYear(current.year)}
+                    initial={{ y: "70%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: "-70%", opacity: 0 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute inset-x-0 top-0 text-[5.5rem] leading-none font-bold tracking-tight tabular-nums text-foreground"
                   >
-                    {expandedIds[i] ? (
-                      <><Minus size={14} /> {t.about.showLess}</>
-                    ) : (
-                      <><Plus size={14} /> {t.about.readMore}</>
-                    )}
-                  </button>
-                )}
+                    {startYear(current.year)}
+                  </motion.p>
+                </AnimatePresence>
               </div>
-            );
+              <p className={clsx("mt-3 inline-flex items-center gap-2 text-sm font-semibold", typeStyle[current.type].text)}>
+                <CurrentIcon size={16} />
+                {t.about.types[current.type]}
+                <span className="font-mono font-normal tabular-nums text-muted">{current.year}</span>
+              </p>
+            </div>
+          </div>
 
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: isLeft ? -20 : 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.08, duration: 0.5 }}
-                className="relative mb-8 last:mb-0 md:grid md:grid-cols-2 md:gap-x-10"
-              >
-                {/* Point sur la ligne */}
-                <span className="absolute left-4 md:left-1/2 top-6 md:top-8 h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-blue-600 border-2 border-background shadow-[0_0_12px_rgba(37,99,235,0.5)] z-10" />
+          <div className="lg:col-span-7">
+            <h3 className="text-xl font-bold tracking-tight text-foreground mb-6">{t.about.timelineEyebrow}</h3>
 
-                <div className="pl-12 md:pl-0 md:col-start-1">{isLeft && card}</div>
-                <div className="pl-12 md:pl-0 md:col-start-2">{!isLeft && card}</div>
-              </motion.div>
-            );
-          })}
+            {/* Parcours : un rail qui se remplit au défilement, une pastille par étape */}
+            <ol>
+              {timeline.map((item, i) => (
+                <TimelineItem
+                  key={`${item.year}-${i}`}
+                  item={item}
+                  index={i}
+                  last={i === timeline.length - 1}
+                  onReach={onReach}
+                />
+              ))}
+            </ol>
+
+            {/* Certificats : un aperçu cliquable par certificat (content/certificats) */}
+            {certificates.length > 0 && (
+              <div className="mt-12">
+                <h3 className="text-xl font-bold tracking-tight text-foreground mb-4">{t.certificates.heading}</h3>
+                <ul className={certificates.length > 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-1 gap-3"}>
+                  {certificates.map((c) => {
+                    const text = certificateText(c, lang);
+                    return (
+                      <li key={c.slug}>
+                        <Link
+                          to={`/certificats/${c.slug}`}
+                          className="group flex items-center gap-4 p-3 rounded-2xl border border-border bg-card hover:bg-card-strong transition-colors"
+                        >
+                          {c.previewUrl ? (
+                            <img
+                              src={c.previewUrl}
+                              alt=""
+                              loading="lazy"
+                              className="w-24 sm:w-28 aspect-[1.414] object-cover rounded-lg border border-border shrink-0"
+                            />
+                          ) : (
+                            <span className="grid place-items-center w-24 sm:w-28 aspect-[1.414] rounded-lg border border-border bg-background text-muted shrink-0">
+                              <Award size={22} aria-hidden />
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base font-semibold text-foreground leading-snug">{text.title}</span>
+                            <span className="block mt-0.5 text-sm text-muted">{text.kind}</span>
+                            <span className="block text-sm text-muted">
+                              {c.issuer} · {formatPostDate(c.date, lang)}
+                            </span>
+                          </span>
+                          <ArrowRight
+                            size={18}
+                            className="text-faint group-hover:text-foreground transition-colors shrink-0"
+                            aria-hidden
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
         </div>
       </motion.div>
     </section>
+  );
+};
+
+/** Une étape du parcours. La pastille s'allume et le rail se remplit quand l'étape passe le milieu de l'écran. */
+type TimelineItemProps = {
+  item: TimelineEntry;
+  index: number;
+  last: boolean;
+  onReach: (index: number, reached: boolean) => void;
+};
+
+const TimelineItem = ({ item, index, last, onReach }: TimelineItemProps) => {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  const { scrollYProgress: reached } = useScroll({ target: ref, offset: ["start 72%", "start 56%"] });
+  const { scrollYProgress: fill } = useScroll({ target: ref, offset: ["start 56%", "end 56%"] });
+  useMotionValueEvent(reached, "change", (v) => onReach(index, v > 0.95));
+
+  const { icon: Icon, text, node } = typeStyle[item.type];
+  const hasMore = typeof item.more === "string";
+  const story = getPost(item.story);
+  const cover = story ? resolvePostAsset(story.slug, story.cover) : undefined;
+  const certificate = getCertificate(item.certificate);
+  const typeLabel = t.about.types[item.type];
+
+  return (
+    <li ref={ref} className={clsx("relative grid grid-cols-[2.5rem_1fr] gap-x-4 sm:gap-x-5", !last && "pb-10")}>
+      {/* Rail jusqu'à l'étape suivante */}
+      {!last && (
+        <span aria-hidden className="absolute left-5 top-11 bottom-1 w-0.5 -translate-x-1/2 rounded-full bg-border overflow-hidden">
+          <motion.span
+            style={{ scaleY: reduceMotion ? 1 : fill }}
+            className="block h-full w-full origin-top bg-primary"
+          />
+        </span>
+      )}
+
+      {/* Pastille : neutre, puis aux couleurs du type une fois atteinte */}
+      <span aria-hidden className="relative grid place-items-center w-10 h-10 rounded-full border border-border bg-card text-faint">
+        <Icon size={18} />
+        <motion.span
+          style={{ opacity: reduceMotion ? 1 : reached }}
+          className={clsx("absolute -inset-px grid place-items-center rounded-full border", node)}
+        >
+          <Icon size={18} />
+        </motion.span>
+      </span>
+
+      <div className={clsx("min-w-0 pt-2.5", cover && "sm:grid sm:grid-cols-[1fr_9.5rem] sm:gap-5")}>
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-2 text-sm leading-5">
+            <span className="font-mono tabular-nums text-muted">{item.year}</span>
+            <span aria-hidden className="text-faint">·</span>
+            <span className={clsx("font-semibold", text)}>{typeLabel}</span>
+          </p>
+          <p className="mt-1.5 text-base md:text-lg font-semibold text-foreground leading-snug">{item.detail}</p>
+
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.p
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.25 }}
+                className="text-muted text-base leading-relaxed overflow-hidden"
+              >
+                <span className="block pt-2">{item.more}</span>
+              </motion.p>
+            )}
+          </AnimatePresence>
+
+          {(hasMore || story || certificate) && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              {hasMore && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((v) => !v)}
+                  aria-expanded={open}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline underline-offset-4"
+                >
+                  {open ? <Minus size={15} aria-hidden /> : <Plus size={15} aria-hidden />}
+                  {open ? t.about.showLess : t.about.readMore}
+                </button>
+              )}
+              {story && (
+                <Link
+                  to={`/blog/${story.slug}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700 dark:text-amber-400 hover:underline underline-offset-4"
+                >
+                  <BookOpen size={15} aria-hidden />
+                  {t.blog.readStory}
+                </Link>
+              )}
+              {certificate && (
+                <Link
+                  to={`/certificats/${certificate.slug}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:underline underline-offset-4"
+                >
+                  <Award size={15} aria-hidden />
+                  {t.certificates.timelineLink}
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Aperçu du projet raconté dans le récit (même lien que « Lire le récit ») */}
+        {cover && story && (
+          <Link
+            to={`/blog/${story.slug}`}
+            tabIndex={-1}
+            aria-hidden
+            className="hidden sm:block self-start mt-1 overflow-hidden rounded-xl border border-border bg-card"
+          >
+            <img
+              src={cover}
+              alt=""
+              loading="lazy"
+              className="block w-full aspect-[16/10] object-cover object-top transition-transform duration-500 ease-out hover:scale-[1.04]"
+            />
+          </Link>
+        )}
+      </div>
+    </li>
   );
 };
 

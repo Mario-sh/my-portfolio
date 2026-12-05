@@ -10,8 +10,13 @@ export const personalInfo = {
   // Nom complet, utilisé pour le SEO (meta description, title étendu) plutôt que dans le Hero.
   fullName: "Mario Miguel Dylane Lokossou Soton",
   alias: "Mario",
+  // Adresse publique du site (liens de partage des articles du blog, voir aussi index.html).
+  siteUrl: "https://mariolokossou.com",
   location: "Cotonou, Bénin",
+  // Le rôle affiché est traduit : voir t.hero.role (src/i18n/translations.ts).
   role: "Software Engineering Student · Full-Stack & AI",
+  email: "dylanlokossou@gmail.com",
+  githubUser: "Mario-sh",
   college: "ESGIS Cotonou",
   // TODO: ajouter l'URL du site de votre école si vous voulez que "ESGIS Cotonou" soit un lien
   collegeUrl: "",
@@ -88,18 +93,18 @@ export const skills: { categoryKey: "languages" | "frameworks" | "data" | "devop
 
 export const contactItems = [
   {
-    icon: Github,
-    label: "GitHub",
-    value: "github.com/Mario-sh",
-    href: "https://github.com/Mario-sh",
-    color: "text-foreground",
-  },
-  {
     icon: Linkedin,
     label: "LinkedIn",
     value: "linkedin.com/in/mariolokossou",
     href: "https://www.linkedin.com/in/mariolokossou",
     color: "text-blue-600",
+  },
+  {
+    icon: Github,
+    label: "GitHub",
+    value: "github.com/Mario-sh",
+    href: "https://github.com/Mario-sh",
+    color: "text-foreground",
   },
   {
     icon: XIcon,

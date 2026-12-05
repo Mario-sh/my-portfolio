@@ -1,114 +1,94 @@
 import { motion } from "framer-motion";
-import { contactItems, resume } from "../data/userData";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText, Mail } from "lucide-react";
+import { contactItems, personalInfo, resume } from "../data/userData";
 import { useLanguage } from "../i18n/LanguageContext";
+import SectionHeading from "../components/SectionHeading";
+import CopyButton from "../components/CopyButton";
 
 const Contact = () => {
   const { t, lang } = useLanguage();
+  const { email } = personalInfo;
 
   return (
-    <section id="contact" className="w-full flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 pt-24 pb-36 text-foreground relative z-10 scroll-mt-24">
+    <section id="contact" className="relative z-10 pt-12 pb-16 md:pt-16 md:pb-20 scroll-mt-24">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="w-full max-w-6xl"
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: "-80px" }}
+        className="page"
       >
-        <div className="flex flex-col items-center mb-12 text-center">
-          <motion.h2
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-3xl md:text-5xl lg:text-6xl font-black mb-6 text-foreground tracking-tighter"
-          >
-            {t.contact.heading}
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="text-base md:text-lg lg:text-xl text-muted max-w-2xl mx-auto font-medium"
-          >
-            {t.contact.subheading}
-          </motion.p>
-        </div>
+        <SectionHeading title={t.contact.heading} subtitle={t.contact.subheading} />
 
-        <div className="grid lg:grid-cols-2 gap-8 items-start">
-          {/* LEFT SIDE - MESSAGE */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-left space-y-4"
-          >
-            <h3 className="text-3xl md:text-5xl font-black leading-tight text-foreground tracking-tighter">
-              {t.contact.headlineStart}
-              <span className="text-blue-600 dark:text-blue-500">{t.contact.headlineAccent}</span>
-              {t.contact.headlineEnd}
-            </h3>
-
-            <p className="text-lg md:text-2xl text-muted font-medium max-w-md leading-relaxed">
-              {t.contact.body}
-            </p>
-
-            {/* CTA BUTTONS */}
-            <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-3">
+          {/* L'email d'abord : visible, copiable, et le CV juste à côté */}
+          <div className="rounded-3xl border border-border bg-card p-6 md:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-muted">{t.contact.emailLabel}</p>
               <a
-                href="mailto:dylanlokossou@gmail.com"
-                className="px-6 py-3.5 rounded-xl bg-foreground text-background font-bold text-base transition-all duration-300 hover:opacity-90 hover:-translate-y-0.5 flex items-center gap-2 group"
+                href={`mailto:${email}`}
+                className="mt-1 block text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground hover:text-primary transition-colors [overflow-wrap:anywhere]"
               >
-                {t.contact.ctaContact}
-              </a>
-              <a
-                href={resume[lang]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 text-foreground border border-border rounded-xl font-bold text-base hover:bg-card hover:-translate-y-0.5 transition-all duration-300"
-              >
-                {t.contact.ctaResume} <ArrowUpRight size={18} />
+                {email}
               </a>
             </div>
-          </motion.div>
 
-          {/* RIGHT SIDE */}
-          <div className="flex flex-col gap-4 w-full">
-            {contactItems.map(({ icon: Icon, label, value, href }, i) => {
-              const CardComponent = href ? motion.a : motion.div;
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <a href={`mailto:${email}`} className="btn btn-primary">
+                <Mail size={17} aria-hidden />
+                {t.contact.writeEmail}
+              </a>
+              <CopyButton value={email} label={t.contact.copy} copiedLabel={t.contact.copied} className="btn btn-secondary" />
+              <a href={resume[lang]} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                <FileText size={17} aria-hidden />
+                {t.contact.ctaResume}
+              </a>
+            </div>
+          </div>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {contactItems.map(({ icon: Icon, label, value, href }) => {
+              const content = (
+                <>
+                  <span className="grid place-items-center w-11 h-11 rounded-xl border border-border bg-background text-muted shrink-0">
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-xs font-semibold text-muted">{label}</span>
+                    <span className="block text-base font-semibold text-foreground truncate">{value}</span>
+                  </span>
+                </>
+              );
 
               return (
-                <CardComponent
-                  key={i}
-                  href={href}
-                  target={href ? "_blank" : undefined}
-                  rel={href ? "noopener noreferrer" : undefined}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * i, duration: 0.4 }}
-                  className="group p-5 rounded-3xl border border-border bg-card hover:border-blue-500/30 hover:bg-card-strong transition-all duration-500 flex items-center gap-5 w-full"
-                >
-                  <div className="p-3 rounded-2xl bg-card border border-border group-hover:scale-110 transition-transform duration-500">
-                    <Icon className="text-muted group-hover:text-blue-500 transition-colors" size={20} />
-                  </div>
-
-                  <div className="flex-1 flex flex-col items-start text-left">
-                    <p className="font-mono font-semibold text-muted uppercase tracking-widest text-[10px] mb-1">
-                      {label}
-                    </p>
-                    <p className="text-base font-bold text-foreground group-hover:text-blue-500 transition-colors truncate w-full">
-                      {value}
-                    </p>
-                  </div>
-
-                  {href && (
-                    <div className="text-faint group-hover:text-foreground transition-all duration-300">
-                      <ArrowUpRight size={20} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                <li key={label}>
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-4 p-4 rounded-2xl border border-border bg-card hover:bg-card-strong transition-colors"
+                    >
+                      {content}
+                      <ArrowUpRight size={18} className="text-faint group-hover:text-foreground transition-colors shrink-0" aria-hidden />
+                    </a>
+                  ) : (
+                    // Discord n'a pas de profil public : on copie le pseudo
+                    <div className="flex items-center gap-4 p-4 rounded-2xl border border-border bg-card">
+                      {content}
+                      <CopyButton
+                        value={value}
+                        label={t.contact.copy}
+                        copiedLabel={t.contact.copied}
+                        title={t.contact.copyHandle}
+                        className="btn btn-secondary btn-sm shrink-0"
+                      />
                     </div>
                   )}
-                </CardComponent>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </motion.div>
     </section>

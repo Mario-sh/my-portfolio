@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
-import GlobalBackground from "./components/Background";
+import Footer from "./components/Footer";
 import BottomNavBar from "./components/BottomNavBar";
 import ErrorBoundary from "./components/ErrorBoundary";
 import TerminalMode from "./terminal/TerminalMode";
 import Hero from "./sections/Hero";
+import GitHubActivity from "./sections/GitHubActivity";
+import LatestPosts from "./sections/LatestPosts";
 import About from "./pages/About";
 import Skills from "./pages/Skills";
 import Projects from "./pages/Projects";
@@ -13,27 +15,51 @@ import NotFound from "./pages/NotFound";
 import { useTheme } from "./hooks/useTheme";
 import { useLanguage } from "./i18n/LanguageContext";
 
-import { Routes, Route, Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
+
+// Pages du blog chargées à la demande : le rendu Markdown et la coloration de code
+// ne pèsent pas sur la page d'accueil.
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Certificate = lazy(() => import("./pages/Certificate"));
+
+const PageFallback = () => <div className="min-h-screen" />;
 
 const App = () => {
   const { theme, toggleTheme } = useTheme();
   const { t } = useLanguage();
+  const { pathname, hash } = useLocation();
 
-  const [terminalMode, setTerminalMode] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("terminal-mode") === "true";
+  // Changement de page : on repart du haut, sauf lien vers une section de l'accueil
+  // (ex. « Contact » depuis /projects) : on y descend une fois l'accueil affiché.
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
     }
-    return false;
+    if (pathname !== "/") return; // les articles du blog gèrent leurs propres ancres
+    const timer = window.setTimeout(() => {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [pathname, hash]);
+
+  // Le mode terminal ne dure que le temps de la visite : un visiteur qui l'ouvre par erreur
+  // retrouve le site normal la fois suivante.
+  const [terminalMode, setTerminalMode] = useState(() => {
+    if (typeof window === "undefined") return false;
+    localStorage.removeItem("terminal-mode"); // ancienne mémorisation permanente
+    return sessionStorage.getItem("terminal-mode") === "true";
   });
 
   const handleTerminalToggle = (value: boolean) => {
     setTerminalMode(value);
-    localStorage.setItem("terminal-mode", String(value));
+    sessionStorage.setItem("terminal-mode", String(value));
   };
 
   return (
     <div className="w-full min-h-screen bg-background text-foreground relative">
-      <GlobalBackground />
       <Navbar
         terminalMode={terminalMode}
         setTerminalMode={handleTerminalToggle}
@@ -50,10 +76,13 @@ const App = () => {
                 element={
                   <>
                     <Hero />
-                    <About />
                     <Projects limit={4} />
+                    <GitHubActivity />
+                    <LatestPosts />
+                    <About />
                     <Skills />
                     <Contact />
+                    <Footer withDock />
                     <BottomNavBar />
                   </>
                 }
@@ -61,17 +90,56 @@ const App = () => {
               <Route
                 path="/projects"
                 element={
-                  <div>
-                    <Projects />
-                    <div className="flex justify-center pb-24">
-                      <Link to="/" className="px-8 py-4 rounded-xl border border-border text-muted font-bold hover:bg-card hover:text-foreground transition-all">
-                        ← {t.nav.backHome}
+                  <>
+                    <Projects asPage />
+                    <div className="page pb-20">
+                      <Link to="/" className="btn btn-secondary">
+                        <ArrowLeft size={17} aria-hidden />
+                        {t.nav.backHome}
                       </Link>
                     </div>
-                  </div>
+                    <Footer />
+                  </>
                 }
               />
-              <Route path="*" element={<NotFound />} />
+              <Route
+                path="/blog"
+                element={
+                  <Suspense fallback={<PageFallback />}>
+                    <Blog />
+                    <Footer />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/blog/:slug"
+                element={
+                  <Suspense fallback={<PageFallback />}>
+                    <BlogPost />
+                    <Footer />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/certificats/:slug"
+                element={
+                  <Suspense fallback={<PageFallback />}>
+                    <Certificate />
+                    <Footer />
+                  </Suspense>
+                }
+              />
+              <Route path="/writing" element={<Navigate to="/blog?type=writing" replace />} />
+              <Route path="/aventures" element={<Navigate to="/blog?type=aventure" replace />} />
+              <Route
+                path="*"
+                element={
+                  <>
+                    <NotFound />
+                    <Footer />
+                  </>
+                }
+              />
             </Routes>
           </main>
         ) : (
